@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Método de pago</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f5f5f7;
+      display: flex;
+      justify-content: center;
+      padding: 40px 10px;
+    }
+
+    .checkout-container {
+      background: #ffffff;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 30px 40px 35px;
+    }
+
+    .top-message {
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 20px;
+    }
+
+    .top-message span {
+      font-weight: 600;
+      color: #e67e22;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      color: #222;
+    }
+
+    .payment-layout {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 800px) {
+      .payment-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Métodos de pago (lista) */
+    .methods-list {
+      border-right: 1px solid #eee;
+      padding-right: 25px;
+    }
+
+    @media (max-width: 800px) {
+      .methods-list {
+        border-right: none;
+        border-bottom: 1px solid #eee;
+        padding-right: 0;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+      }
+    }
+
+    .method-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      cursor: pointer;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .method-option + .method-option {
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .method-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .method-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      position: relative;
+    }
+
+    .method-radio.selected {
+      border-color: #ff7a00;
+    }
+
+    .method-radio.selected::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: #ff7a00;
+    }
+
+    .method-name {
+      font-weight: 500;
+    }
+
+    .method-note {
+      font-size: 12px;
+      color: #777;
+      margin-top: 2px;
+    }
+
+    .method-right {
+      font-size: 12px;
+      color: #999;
+    }
+
+    /* Panel de tarjeta */
+    .card-panel {
+      padding-left: 10px;
+    }
+
+    .card-panel h2 {
+      margin: 0 0 15px;
+      font-size: 18px;
+      color: #222;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 6px;
+      border: 1px solid #d0d0d0;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fafafa;
+    }
+
+    .field-input:focus {
+      border-color: #ff7a00;
+      box-shadow: 0 0 0 2px rgba(255,122,0,0.15);
+      background: #fff;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-help {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    .save-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 12px 0 18px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .save-card input {
+      margin-top: 2px;
+    }
+
+    .save-card span {
+      font-size: 12px;
+      color: #777;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .confirm-btn {
+      display: inline-block;
+      background: #ff7a00;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 5px;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .confirm-btn:hover {
+      background: #e56e00;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.98);
+    }
+
+    .card-logos {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      color: #777;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo-pill {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+    }
+
+    /* Código descuento y tarjeta regalo */
+    .bottom-section {
+      margin-top: 25px;
+      border-top: 1px solid #eee;
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .bottom-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bottom-block-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .bottom-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bottom-row input {
+      flex: 1;
+    }
+
+    .redeem-btn {
+      white-space: nowrap;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid #ff7a00;
+      background: #fff;
+      color: #ff7a00;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .redeem-btn:hover {
+      background: #ff7a00;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="checkout-container">
+    <div class="top-message">
+      Realiza tu compra<span> de premium</span> y disfruta de mejor calidad
+    </div>
+
+    <h1>Método de pago</h1>
+
+    <div class="payment-layout">
+      <!-- Lista de métodos -->
+      <div class="methods-list">
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio selected"></div>
+            <div>
+              <div class="method-name">Tarjeta de crédito o débito</div>
+            </div>
+          </div>
+          <div class="method-right">VISA · Mastercard · etc.</div>
+        </div>
+
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio"></div>
+            <div class="method-name">Apple Pay</div>
+          </div>
+        </div>
+
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio"></div>
+            <div class="method-name">Google Pay</div>
+          </div>
+        </div>
+
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio"></div>
+            <div>
+              <div class="method-name">Transferencia ordinaria</div>
+              <div class="method-note">
+                Tras finalizar el pedido, en la confirmación tendrás las instrucciones para realizar la transferencia.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio"></div>
+            <div>
+              <div class="method-name">Financiación</div>
+              <div class="method-note">
+                No disponible para pedidos superiores a 4000€.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-option">
+          <div class="method-left">
+            <div class="method-radio"></div>
+            <div>
+              <div class="method-name">PayPal</div>
+              <div class="method-note">
+                No disponible para pedidos superiores a 2500€.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de tarjeta -->
+      <div class="card-panel">
+        <h2>Tarjeta de crédito o débito</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="card-number">Número de tarjeta</label>
+          <input
+            id="card-number"
+            class="field-input"
+            type="number"
+            placeholder="1234 5678 9012 3456"
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="card-expiry">Fecha de expiración</label>
+            <input
+              id="card-expiry"
+              class="field-input"
+              type="number"
+              placeholder="MM/AA"
+            />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="card-cvc">Código de seguridad</label>
+            <input
+              id="card-cvc"
+              class="field-input"
+              type="number"
+              placeholder="CVC"
+            />
+            <div class="field-help">
+              Código de 3 cifras en el reverso de tu tarjeta.
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="card-holder">Titular de la tarjeta</label>
+          <input
+            id="card-holder"
+            class="field-input"
+            type="text"
+            placeholder="Nombre y apellidos"
+          />
+        </div>
+        
+
+        <label class="save-card">
+          <input type="checkbox" />
+          <div>
+            Guardar para futuras compras.
+            <span>
+              Activando esta casilla completarás futuras compras en nuestra tienda de forma más rápida y cómoda.
+              Podrás eliminar tu tarjeta cuando quieras.
+            </span>
+          </div>
+        </label>
+
+        <button class="confirm-btn" a herf="cineplus-2.myshopify.com">Pagar 2.99</button>
+
+        <div class="card-logos">
+          <span class="logo-pill">VISA</span>
+          <span class="logo-pill">Mastercard</span>
+          <span class="logo-pill">Maestro</span>
+          <span class="logo-pill">Amex</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Código y tarjeta regalo -->
+    <div class="bottom-section">
+      <div>
+        <div class="bottom-block-title">Aplicar código</div>
+        <div class="bottom-row">
+          <input class="field-input" type="text" placeholder="Introduce tu código" />
+          <button class="redeem-btn">Canjear</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="bottom-block-title">Tarjeta regalo</div>
+        <div class="bottom-row">
+          <input class="field-input" type="text" placeholder="Número de tarjeta regalo" />
+          <button class="redeem-btn">Canjear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+```

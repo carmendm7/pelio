@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Los 100 - Streaming</title>
+  <style>
+    :root{--accent:#ff6b6b;--accent-light:#ff9b6b;--muted:#94a3b8;--glass:rgba(255,255,255,0.02);--dark:#0a0f1a;--darker:#050810}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:linear-gradient(135deg,var(--dark) 0%,var(--darker) 100%);color:#e6eef8;font-family:'Segoe UI',Roboto,system-ui,-apple-system;min-height:100vh;display:flex;flex-direction:column}
+    
+    header{background:linear-gradient(90deg,rgba(15,23,36,0.95),rgba(15,23,36,0.85));backdrop-filter:blur(10px);padding:16px 24px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;gap:16px;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-light));display:flex;align-items:center;justify-content:center;font-weight:700;color:#081020;font-size:24px;box-shadow:0 4px 15px rgba(255,107,107,0.3)}
+    .header-title{display:flex;flex-direction:column;gap:2px}
+    h1{font-size:20px;margin:0;font-weight:700;letter-spacing:0.5px}
+    .header-subtitle{font-size:12px;color:var(--accent);opacity:0.9;font-weight:600}
+    
+    main{padding:32px 24px;max-width:1600px;margin:0 auto;flex:1;width:100%}
+    
+    .seasons-wrap{margin-bottom:28px;display:flex;flex-direction:column;gap:12px}
+    .seasons-label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700}
+    #seasonsToggle{background:linear-gradient(135deg,rgba(255,107,107,0.1),rgba(255,155,107,0.05));border:1.5px solid var(--accent);color:var(--accent);padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:600;transition:all .3s ease;font-size:14px;display:flex;align-items:center;gap:8px;width:fit-content}
+    #seasonsToggle:hover{background:var(--accent);color:#081020;transform:translateY(-2px)}
+    #seasonsPanel{display:none;gap:10px;flex-wrap:wrap;margin-top:10px;animation:slideDown 0.3s ease}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    .season-btn{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);color:var(--muted);padding:10px 14px;border-radius:8px;cursor:pointer;transition:all .2s ease;font-weight:600;font-size:13px}
+    .season-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#081020;border-color:transparent}
+    
+    .video-ad-container{display:grid;grid-template-columns:1fr 320px;gap:24px;margin-bottom:40px;align-items:start}
+    .video-section{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(10px)}
+    .video-container{width:100%;border-radius:12px;overflow:hidden;background:#000;aspect-ratio: 16/9}
+    iframe{width:100%;height:100%;border:0;display:block}
+    .video-title-large{color:var(--accent);font-size:18px;font-weight:700;margin:16px 0 6px 0}
+    .video-info{color:var(--muted);font-size:13px;line-height:1.6}
+
+    .ad-section{background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(255,155,107,0.08));border-radius:16px;padding:24px;border:1.5px solid rgba(255,107,107,0.4);display:flex;flex-direction:column;gap:16px;position:sticky;top:100px}
+    .ad-title{color:var(--accent);font-size:20px;font-weight:700;margin:0}
+    .ad-btn{background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#081020;padding:12px 18px;border-radius:8px;text-decoration:none;text-align:center;font-weight:700;font-size:14px;text-transform:uppercase}
+    
+    .episodes-section h3{color:var(--accent);margin-bottom:24px;font-size:22px}
+    .episodes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+    .episode-card{background:rgba(255,255,255,0.04);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.06);transition:all .3s ease;cursor:pointer}
+    .episode-card:hover{transform:translateY(-5px);border-color:var(--accent);background:rgba(255,107,107,0.05)}
+    .episode-num{color:var(--accent);font-weight:700;font-size:12px;text-transform:uppercase}
+    .episode-title{font-weight:700;margin:8px 0;font-size:15px}
+    .btn-watch{display:inline-flex;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#081020;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:700;margin-top:10px}
+
+    @media (max-width: 992px) {
+        .video-ad-container { grid-template-columns: 1fr; }
+        .ad-section { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">👮</div>
+    <div class="header-title">
+        <h1>Prision Break</h1>
+        <div class="header-subtitle">Prision break</div>
+    </div>
+</header>
+
+<main>
+    
+
+    <div class="video-ad-container">
+        <section class="video-section">
+            <div class="video-container">
+                <!-- Reproductor principal -->
+                <iframe id="mainPlayer" 
+                        src="" 
+                        allow="autoplay; encrypted-media" 
+                        allowfullscreen>
+                </iframe>
+            </div>
+            <h2 class="video-title-large">Selecciona un episodio para comenzar</h2>
+            <div class="video-info">
+                <p>📺 Haz clic en cualquier episodio para reproducirlo</p>
+                <p>⚡ Cambio instantáneo entre capítulos</p>
+            </div>
+        </section>
+
+        <aside class="ad-section">
+            <span class="ad-badge">Premium</span>
+            <h3 class="ad-title">Sin Publicidad</h3>
+            <p class="ad-desc">Disfruta de todas las temporadas en 4K y sin interrupciones.</p>
+            <ul class="ad-features">
+                <li>Calidad Ultra HD</li>
+                <li>Descargas Offline</li>
+                <li>Soporte 24/7</li>
+            </ul>
+            <a href="premium.html" class="ad-btn">Prueba Premium</a>
+        </aside>
+    </div>
+
+    <section class="episodes-section">
+        <h3>Episodios Disponibles</h3>
+        <div class="episodes-grid">
+
+            <!-- EPISODIO 1 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E01</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 2 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E02</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 3 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E03</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 4 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E04</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 5 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E05 </div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 6 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E06</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 7 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E07</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 8 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E08</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+              <!-- EPISODIO 9 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E09</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+
+  <!-- EPISODIO 10 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E010</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 11 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E011</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 12 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E012</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 13 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E013</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 14 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E014</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 15   (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E015</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 16 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E016</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 17 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E017</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 18 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E018</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 19 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E019</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 20 (FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E020</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+  <!-- EPISODIO 21(FUNCIONANDO) -->
+            <div class="episode-card" 
+                 onclick="reproducir('1HLRUvgzqoNSX9lZIFJPYRfsE88zZ2QNy', 
+                 'El brazo tonto de la ley ')">
+                <span class="episode-num">Ver episodio</span>
+                <div class="episode-title">T01-E01</div>
+                <p style="font-size:12px; color:var(--muted)"></p>
+                <span class="btn-watch">REPRODUCIR AHORA</span>
+            </div>
+
+        
+        </div>
+    </section>
+</main>
+
+<script>
+    // Mostrar / ocultar temporadas
+    const toggleBtn = document.getElementById('seasonsToggle');
+    const panel = document.getElementById('seasonsPanel');
+    
+    toggleBtn.addEventListener('click', () => {
+        panel.style.display = (panel.style.display === 'flex') ? 'none' : 'flex';
+    });
+
+    // Cambiar episodio
+    function reproducir(idDrive, titulo) {
+        const player = document.getElementById('mainPlayer');
+        const displayTitulo = document.querySelector('.video-title-large');
+
+        // Reproductor oficial de Google Drive
+        const url = `https://drive.google.com/file/d/${idDrive}/preview`;
+        player.src = url;
+
+        displayTitulo.innerText = titulo;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
